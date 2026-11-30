@@ -1,0 +1,97 @@
+---
+// Il braccio visto di lato, con le ossa (scapola, omero, ulna, radio, mano), il bicipite e il tricipite.
+// La persona guarda a destra. Geometria e stati del gomito in braccio.ts; sistema di riferimento
+// e classi animabili nel README.md di questa cartella.
+//
+// - .braccio__avambraccio è disegnato attorno al gomito: rotate(φ) lo piega (φ < 0 in su).
+// - .braccio__muscolo--bicipite e --tricipite sono in "unità del muscolo" attorno alla loro origine:
+//   la trasformazione per ogni angolo la dà trasformaMuscolo() di braccio.ts.
+import Osso from './Osso.astro';
+import { GOMITO, MUSCOLI } from './braccio';
+
+const ossaFisse = [
+  {
+    nome: 'scapola',
+    tratti: [],
+    forme: ['M226 42C210 32 190 34 180 46C174 54 174 64 178 74L194 182C196 192 204 192 206 182L228 94C234 74 234 52 226 42Z'],
+    buchi: [],
+  },
+  {
+    nome: 'omero',
+    tratti: [{ d: 'M240 88L240 284', w: 20 }],
+    forme: [
+      'M220 72C220 58 230 48 244 48C258 48 268 58 268 72C268 86 258 96 244 96C230 96 220 86 220 72Z',
+      'M218 300C218 288 228 280 240 280C252 280 262 288 262 300C262 312 252 320 240 320C228 320 218 312 218 300Z',
+    ],
+    buchi: [],
+  },
+];
+
+// L'avambraccio, orizzontale verso destra, con il gomito in (0, 0).
+const ossaAvambraccio = [
+  {
+    nome: 'ulna',
+    tratti: [{ d: 'M-26 -6C-30 14 -10 24 14 18L204 10', w: 12 }],
+    forme: [],
+    buchi: [],
+  },
+  {
+    nome: 'radio',
+    tratti: [{ d: 'M24 -12L208 -2', w: 10 }],
+    forme: ['M12 -12C12 -18 16 -22 22 -22C28 -22 30 -18 30 -12C30 -6 28 -2 22 -2C16 -2 12 -6 12 -12Z'],
+    buchi: [],
+  },
+  {
+    nome: 'mano',
+    tratti: [
+      { d: 'M222 -14L244 -32L260 -38', w: 7 },
+      { d: 'M228 -6L272 -10L298 -6', w: 6 },
+      { d: 'M232 2L280 2L304 6', w: 6 },
+      { d: 'M230 10L274 14L296 20', w: 6 },
+      { d: 'M226 16L264 24L282 32', w: 5 },
+    ],
+    forme: ['M208 4C208 -8 214 -14 224 -14C234 -14 240 -6 240 4C240 14 234 20 224 20C214 20 208 14 208 4Z'],
+    buchi: [],
+  },
+];
+
+// Il muscolo in unità del muscolo: tendine, pancia, tendine, da (0, 0) a (1, 0).
+const PANCIA = 'M0.16 0C0.26 -0.3 0.32 -1 0.54 -1C0.76 -1 0.8 -0.3 0.86 0C0.76 0.22 0.28 0.22 0.16 0Z';
+const TENDINI = 'M0 -0.06L0.2 -0.12L0.2 0.12L0 0.06ZM0.82 -0.12L1 -0.06L1 0.06L0.82 0.12Z';
+---
+
+<g class="braccio">
+  <g class="ossa">
+    {ossaFisse.map((o) => <Osso {...o} />)}
+    <g transform={`translate(${GOMITO[0]} ${GOMITO[1]})`}>
+      <g class="braccio__avambraccio">
+        {ossaAvambraccio.map((o) => <Osso {...o} />)}
+      </g>
+    </g>
+  </g>
+  {
+    (['tricipite', 'bicipite'] as const).map((nome) => (
+      <g transform={`translate(${MUSCOLI[nome].origine[0]} ${MUSCOLI[nome].origine[1]})`}>
+        <g class={`braccio__muscolo braccio__muscolo--${nome}`}>
+          <path class="braccio__tendine" d={TENDINI} />
+          <path class="braccio__pancia" d={PANCIA} />
+        </g>
+      </g>
+    ))
+  }
+</g>
+
+<style is:global>
+  .braccio .braccio__muscolo path {
+    vector-effect: non-scaling-stroke;
+    stroke: var(--contorno);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+  }
+  .braccio .braccio__tendine {
+    fill: var(--tendine);
+  }
+  .braccio .braccio__pancia {
+    fill: var(--muscolo);
+  }
+</style>

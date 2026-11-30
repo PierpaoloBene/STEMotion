@@ -72,3 +72,41 @@ I colori sono i token "Illustrazioni" di `src/styles/global.css`.
 | Componente | Classi animabili | Note |
 |---|---|---|
 | `PolmoniFronte` | `.fronte__trachea`, `.fronte__bronchi` (con `.fronte__tubo--bordo` per il contorno), `.fronte__ramo` | ogni ramo dei bronchioli ha `pathLength="1"` e la variabile `--livello` (1–4, dal più grosso): cresce con `stroke-dasharray: 1` e `stroke-dashoffset` da 1 a 0 |
+
+## Ossa e muscoli
+
+Le ossa di `Scheletro` e `Braccio` sono disegnate con `Osso` (geometria in `scheletro.ts`): ogni osso è un gruppo
+`.osso` con `data-osso="<nome>"`, fatto di tratti (una linea con uno spessore), forme chiuse e buchi; prima si disegna
+il contorno di tutte le parti, poi l'interno, così le parti si fondono in una sola sagoma. Lo stile comune (`.ossa`)
+è in `src/styles/global.css`. Per **evidenziare** un osso si danno al suo gruppo `--bordo-osso: var(--accento)` e
+`--spessore-bordo: 8px`.
+
+### Lo scheletro di fronte
+
+`Scheletro` disegna lo scheletro intero visto di fronte. Come nelle altre viste di fronte, la persona ci guarda:
+il suo lato destro è a sinistra nel disegno.
+
+- unità del corpo: asse a `x = 0`, sommità del cranio a `y = 0`, pianta dei piedi a `y = 1000`;
+  le props `x`, `y`, `scala` lo mettono nel disegno (di base asse a `x = 250`, cranio a `y = 20`, scala `0.56`:
+  alto 560 in un `viewBox="0 0 800 600"`); `scheletro(x, y, scala).punto([x, y])` porta un punto del corpo nel disegno;
+- riferimenti utili (unità del corpo): cranio fino a `y ≈ 116`, mandibola fino a `146`, sterno da `192` a `328`,
+  costole da `204` a `~390`, bacino da `456` a `596`, testa del femore `(±56, 548)`, ginocchio `(±52, 772)`, polso `(±128, 536)`;
+- ossa (`data-osso`): `colonna`, `costole`, `sterno`, `clavicola`, `cranio`, `mandibola`, `omero`, `avambraccio`,
+  `polso`, `mano`, `bacino`, `femore`, `gamba`, `rotula`, `piede` (le ossa doppie sono un solo gruppo con i due lati);
+- `.scheletro__cervello`, `.scheletro__polmoni`, `.scheletro__cuore`: organi protetti dalle ossa, disegnati dietro le
+  costole (il cervello sopra il cranio, come in sezione). Sono sempre visibili: l'animazione li nasconde con `opacity`.
+- `MANDIBOLA`, `sposta()` e `specchio()` di `scheletro.ts` servono per disegnare un osso da solo, ingrandito.
+
+### Il braccio di lato
+
+`Braccio` disegna scapola, omero, ulna, radio, mano, bicipite e tricipite visti di lato, con la persona rivolta a
+**destra** (il bicipite è davanti all'omero, a destra; il tricipite dietro). Coordinate direttamente nel disegno
+`800 × 600`; geometria e stati in `braccio.ts`.
+
+| Classe animabile | Perno | Come si muove |
+|---|---|---|
+| `.braccio__avambraccio` | gomito `(240, 300)` | disegnato orizzontale verso destra: `rotate(φ)` lo piega (φ < 0 in su). `ANGOLI` ha tre stati: `riposo` 20°, `piegato` −40°, `disteso` 72° |
+| `.braccio__muscolo--bicipite`, `--tricipite` | origine sulla scapola (`MUSCOLI[nome].origine`) | disegnati in "unità del muscolo" (da `(0, 0)` a `(1, 0)`): `trasformaMuscolo(nome, φ)` dà la trasformazione che li fa arrivare all'avambraccio, più corti e grossi quando si contraggono |
+
+Dentro ogni muscolo: `.braccio__pancia` (il ventre rosso) e `.braccio__tendine` (i due tendini).
+Per un punto dell'avambraccio nel disegno: `suAvambraccio([x, y], φ)`.

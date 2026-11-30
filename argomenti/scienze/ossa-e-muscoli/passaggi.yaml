@@ -1,0 +1,104 @@
+passaggi:
+  - id: scheletro
+    fase: scheletro
+    titolo: Lo scheletro
+    breve: Lo scheletro di un adulto è formato da 206 ossa.
+    spiegazione: >
+      Lo **scheletro** è l'impalcatura del corpo.
+      Le sue parti principali sono il cranio, la colonna vertebrale, la gabbia toracica, il bacino e le ossa di braccia e gambe.
+      Un neonato ha più ossa di un adulto: crescendo, alcune si saldano tra loro.
+
+  - id: protezione
+    fase: scheletro
+    titolo: Sostegno e protezione
+    breve: Le ossa sostengono il corpo e proteggono gli organi.
+    spiegazione: >
+      Senza ossa il corpo non starebbe in piedi.
+      Alcune ossa fanno anche da scudo: il **cranio** chiude il cervello come una scatola.
+      Le **costole** formano la gabbia toracica, che protegge cuore e polmoni.
+
+  - id: colonna
+    fase: scheletro
+    titolo: La colonna vertebrale
+    breve: La colonna vertebrale è una pila di 33 o 34 vertebre.
+    spiegazione: >
+      La **colonna vertebrale** è l'asse del corpo: regge la testa e il busto.
+      È fatta di tante ossa una sopra l'altra, le **vertebre**.
+      Dentro le vertebre passa il midollo spinale, che così è protetto.
+      Le vertebre si muovono un poco l'una sull'altra: per questo possiamo piegare la schiena.
+
+  - id: forme
+    fase: scheletro
+    titolo: Lunghe, corte e piatte
+    breve: Le ossa possono essere lunghe, corte o piatte.
+    spiegazione: >
+      Le **ossa lunghe**, come il femore della coscia, sono più lunghe che larghe.
+      Le **ossa corte**, come quelle del polso, sono piccole e tozze.
+      Le **ossa piatte**, come lo sterno e le ossa del cranio, sono sottili e larghe.
+
+  - id: dentro-osso
+    fase: interno dell'osso
+    titolo: Dentro un osso lungo
+    breve: Fuori l'osso è compatto, alle estremità è spugnoso.
+    spiegazione: >
+      Tagliamo a metà un femore. All'esterno c'è il **tessuto compatto**, duro e pieno.
+      Alle estremità c'è il **tessuto spugnoso**, pieno di piccole cavità come una spugna.
+      Al centro c'è un canale pieno di **midollo giallo**, fatto soprattutto di grasso.
+      L'osso è duro perché contiene sali di **calcio**, ed è rivestito da una pellicola, il **periostio**.
+
+  - id: midollo
+    fase: interno dell'osso
+    titolo: Il midollo rosso
+    breve: Il midollo rosso produce le cellule del sangue.
+    spiegazione: >
+      Nelle cavità del tessuto spugnoso c'è il **midollo rosso**.
+      È una "fabbrica" che produce ogni giorno miliardi di cellule del sangue.
+      Le nuove cellule entrano nei vasi sanguigni e vanno in tutto il corpo.
+
+  - id: articolazione
+    fase: articolazioni
+    titolo: Le articolazioni
+    breve: Due ossa si incontrano in un'articolazione, come il gomito.
+    spiegazione: >
+      Il punto in cui due ossa si toccano si chiama **articolazione**.
+      Nel gomito l'omero del braccio incontra l'ulna e il radio dell'avambraccio.
+      Le estremità delle ossa sono coperte di **cartilagine**, liscia ed elastica, che le fa scivolare.
+      I **legamenti**, robusti come corde, tengono unite le ossa.
+
+  - id: muscoli
+    fase: muscoli
+    titolo: Muscoli e tendini
+    breve: I muscoli sono attaccati alle ossa con i tendini.
+    spiegazione: >
+      Nel corpo ci sono più di 600 muscoli che muovono le ossa.
+      Ogni muscolo è attaccato a due ossa diverse, con un'articolazione in mezzo.
+      L'attacco è un cordone bianco e resistente, il **tendine**.
+      Nel braccio il **bicipite** sta davanti all'omero, il **tricipite** dietro.
+
+  - id: contrazione
+    fase: muscoli
+    titolo: Il muscolo si contrae
+    breve: Il bicipite si accorcia e piega il gomito.
+    spiegazione: >
+      Quando il cervello lo comanda, il bicipite si **contrae**: diventa più corto e più grosso.
+      Accorciandosi tira il radio verso la spalla e l'avambraccio si alza.
+      Un muscolo può solo tirare, non può spingere.
+
+  - id: antagonisti
+    fase: muscoli
+    titolo: Muscoli in coppia
+    breve: Il tricipite si accorcia e distende il braccio.
+    spiegazione: >
+      Per distendere il braccio serve un altro muscolo: il tricipite.
+      Il tricipite si contrae e tira l'ulna, mentre il bicipite si rilassa e si allunga.
+      Due muscoli che fanno movimenti opposti si chiamano **antagonisti**.
+
+  - id: tipi-muscoli
+    fase: muscoli
+    titolo: Tre tipi di muscolo
+    breve: Esistono muscoli scheletrici, muscoli lisci e il muscolo cardiaco.
+    spiegazione: >
+      I **muscoli scheletrici** muovono le ossa e sono **volontari**: li comandiamo noi.
+      I **muscoli lisci** sono nelle pareti di stomaco, intestino e vasi sanguigni: sono **involontari**.
+      Il **muscolo cardiaco** forma il cuore: è involontario e lavora senza mai stancarsi.
+      Al microscopio scheletrici e cardiaco hanno delle strisce, i lisci no.
