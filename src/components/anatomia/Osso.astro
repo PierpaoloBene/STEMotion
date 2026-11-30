@@ -1,0 +1,20 @@
+---
+// Un osso disegnato a tratti (vedi scheletro.ts): prima il contorno di tutte le parti, poi l'interno,
+// così le parti si fondono in una sola sagoma. Lo stile (.ossa) è in src/styles/global.css.
+import type { Osso } from './scheletro';
+
+type Props = Osso & { class?: string };
+const { nome, tratti, forme, buchi, class: classe } = Astro.props;
+---
+
+<g class:list={['osso', classe]} data-osso={nome}>
+  <g class="osso__bordo">
+    {tratti.map((t) => <path d={t.d} style={`--w: ${t.w}px`} />)}
+    {forme.map((d) => <path class="forma" d={d} />)}
+  </g>
+  <g class="osso__interno">
+    {tratti.map((t) => <path d={t.d} style={`--w: ${t.w}px`} />)}
+    {forme.map((d) => <path class="forma" d={d} />)}
+    {buchi.map((d) => <path class="buco" d={d} />)}
+  </g>
+</g>

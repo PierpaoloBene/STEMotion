@@ -1,0 +1,56 @@
+protagonista: Andrea Vesalio
+anni: 1514 – 1564
+richiamo: >
+  Oggi sappiamo com'è fatto lo scheletro. Ma per più di mille anni i medici lo hanno studiato
+  su libri pieni di errori. Chi ha deciso di guardare dentro il corpo con i propri occhi?
+titolo: Andrea Vesalio e la Fabbrica del corpo umano
+ritratto:
+  capelli: corti
+  colore_capelli: neri
+  barba: corta
+  baffi: true
+  veste: giacca
+  colore_veste: nero
+passaggi:
+  - id: vesalio-bruxelles
+    titolo: Un giovane di Bruxelles
+    breve: Andrea Vesalio nasce nel 1514 a Bruxelles e studia medicina a Parigi.
+    spiegazione: >
+      **Andrea Vesalio** nasce a Bruxelles: suo padre è il farmacista dell'imperatore.
+      Studia medicina prima a Lovanio e poi all'Università di Parigi.
+      Fin da ragazzo è curioso di vedere com'è fatto dentro il corpo.
+
+  - id: vesalio-galeno
+    titolo: I libri di Galeno
+    breve: Da più di mille anni l'anatomia si studia sui libri di Galeno.
+    spiegazione: >
+      **Galeno** era un medico greco vissuto a Roma nel II secolo dopo Cristo.
+      Ai suoi tempi non si aprivano corpi umani: Galeno studiava soprattutto scimmie e maiali.
+      Per secoli i medici hanno creduto ai suoi libri senza controllare.
+
+  - id: vesalio-padova
+    titolo: La lezione a Padova
+    breve: A Padova Vesalio apre il corpo con le sue mani, davanti agli studenti.
+    spiegazione: >
+      Nel 1537 Vesalio diventa professore di anatomia all'Università di **Padova**.
+      Di solito il professore leggeva Galeno dalla cattedra e un aiutante tagliava.
+      Vesalio invece scende vicino al tavolo, taglia da solo e mostra agli studenti ciò che vede.
+
+  - id: vesalio-mandibola
+    titolo: Galeno sbagliava
+    breve: Vesalio scopre che nell'uomo la mandibola è un osso solo, non due.
+    spiegazione: >
+      Guardando con attenzione, Vesalio trova molte differenze tra il corpo umano e i libri di Galeno.
+      Per esempio Galeno scriveva che la mandibola è fatta di due ossa, come in molti animali.
+      Nell'uomo adulto, invece, la **mandibola** è un osso unico.
+
+  - id: vesalio-fabrica
+    titolo: La Fabrica
+    breve: Nel 1543 Vesalio pubblica un grande libro di anatomia, pieno di disegni.
+    spiegazione: >
+      Il libro si intitola *De humani corporis fabrica*, "La struttura del corpo umano", ed è stampato a Basilea.
+      Ha più di 200 illustrazioni di ossa, muscoli e organi, disegnate da artisti con grande precisione.
+      Da allora l'anatomia si impara osservando il corpo, non solo leggendo i libri antichi.
+fonti:
+  - "C. D. O'Malley, Andreas Vesalius of Brussels, 1514–1564, University of California Press, 1964"
+  - "D. H. Garrison, M. H. Hast, The Fabric of the Human Body: An Annotated Translation of the 1543 and 1555 Editions of Andreas Vesalius' De Humani Corporis Fabrica, Karger, 2014"

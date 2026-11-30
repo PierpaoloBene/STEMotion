@@ -1,0 +1,47 @@
+---
+// Lo scheletro intero visto di fronte, con cervello, polmoni e cuore che si possono mostrare.
+// La persona ci guarda: il suo lato destro è a sinistra nel disegno.
+// Sistema di riferimento e classi: vedi README.md in questa cartella; la geometria è in scheletro.ts.
+//
+// Ogni osso è un gruppo .osso con data-osso="<nome>": prima il contorno (.osso__bordo),
+// poi l'interno (.osso__interno), così le parti di un osso si fondono in una sola sagoma.
+// Lo stile delle ossa (.ossa) è in src/styles/global.css, comune a Scheletro e Braccio.
+import Osso from './Osso.astro';
+import { scheletro } from './scheletro';
+
+interface Props {
+  /** Asse del corpo nel disegno. */
+  x?: number;
+  /** Sommità del cranio nel disegno. */
+  y?: number;
+  /** Unità del disegno per un'unità del corpo (il corpo è alto 1000 unità). */
+  scala?: number;
+}
+const { x = 250, y = 20, scala = 0.56 } = Astro.props;
+const s = scheletro(x, y, scala);
+const organo = (nome: string) => s.organi.find((o) => o.nome === nome)!.d;
+---
+
+<g class="scheletro ossa">
+  {s.dietro.map((o) => <Osso {...o} />)}
+  <path class="scheletro__organo scheletro__polmoni" d={organo('polmoni')} />
+  <path class="scheletro__organo scheletro__cuore" d={organo('cuore')} />
+  {s.davanti.map((o) => <Osso {...o} />)}
+  <path class="scheletro__organo scheletro__cervello" d={organo('cervello')} />
+</g>
+
+<style is:global>
+  .scheletro .scheletro__organo {
+    stroke: var(--contorno);
+    stroke-width: 2.5px;
+  }
+  .scheletro .scheletro__polmoni {
+    fill: var(--tessuto);
+  }
+  .scheletro .scheletro__cuore {
+    fill: var(--muscolo);
+  }
+  .scheletro .scheletro__cervello {
+    fill: var(--tessuto-chiaro);
+  }
+</style>

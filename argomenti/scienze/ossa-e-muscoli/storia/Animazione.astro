@@ -1,0 +1,174 @@
+---
+/**
+ * Storia di "Ossa e muscoli": Andrea Vesalio guarda dentro il corpo con i propri occhi,
+ * corregge Galeno e pubblica la Fabrica (Basilea, 1543).
+ *
+ * Cinque scene, una per passaggio (data-passi, vedi src/components/storie/Storia.astro).
+ * Le ossa sono quelle dei componenti condivisi (Scheletro, mandibola di scheletro.ts).
+ */
+import Storia from '../../../../src/components/storie/Storia.astro';
+import Etichetta from '../../../../src/components/storie/Etichetta.astro';
+import Personaggio from '../../../../src/components/storie/Personaggio.astro';
+import Scheletro from '../../../../src/components/anatomia/Scheletro.astro';
+import Osso from '../../../../src/components/anatomia/Osso.astro';
+import { scheletro, sposta, specchio } from '../../../../src/components/anatomia/scheletro';
+import { freccia } from '../../../../src/components/storie/disegno';
+
+const vesalio = { capelli: 'corti', colore_capelli: 'neri', barba: 'corta', baffi: true, veste: 'giacca', colore_veste: 'nero' } as const;
+
+// Scena 3: la mandibola vista di fronte, ingrandita (la stessa dello scheletro, MANDIBOLA in scheletro.ts).
+const ALTO = -110;
+const K = 3;
+const intera = scheletro(590, ALTO, K).davanti.find((o) => o.nome === 'mandibola')!;
+// Le due metà che Galeno descriveva, un po' staccate (in unità del corpo, come in scheletro.ts).
+const META = 'M-42 90L-33 92L-30 110C-28 126 -16 134 -3 134L-3 146C-24 146 -40 128 -40 106Z';
+const meta = (nome: string, cx: number, verso: 1 | -1) => ({
+  nome,
+  tratti: [],
+  forme: [sposta(verso === 1 ? META : specchio(META), cx, ALTO, K)],
+  buchi: [],
+});
+const metaSx = meta('mandibola-destra', 198, 1);
+const metaDx = meta('mandibola-sinistra', 218, -1);
+
+const descrizioni = [
+  'Andrea Vesalio, giovane, con barba corta e giacca nera. Accanto, una piccola mappa: una freccia va da Bruxelles a Parigi. In alto la data 1514.',
+  'Un libro antico aperto con la scritta Galeno e, accanto, una scimmia seduta. In alto la scritta secondo secolo dopo Cristo.',
+  'Vesalio in piedi accanto a un tavolo da anatomia coperto da un lenzuolo; dall’altra parte due studenti guardano. In alto la data 1537 e la scritta Padova.',
+  'Due mandibole viste di fronte. A sinistra, come la descriveva Galeno, è divisa in due ossa. A destra, come l’ha vista Vesalio, è un osso solo, evidenziato.',
+  'Un grande libro aperto: su una pagina c’è uno scheletro intero, sull’altra righe di testo. In alto la data 1543 e la scritta Basilea.',
+];
+---
+
+<Storia classe="storia-vesalio" descrizioni={descrizioni}>
+  <!-- Vesalio, nelle scene 0, 2 e 4 -->
+  <g data-passi="0">
+    <g transform="translate(170 540)"><Personaggio {...vesalio} /></g>
+  </g>
+
+  <!-- 0: da Bruxelles a Parigi -->
+  <g data-passi="0">
+    <path class="tratto terra" d="M380 140C440 110 560 120 640 100C720 92 770 140 760 220C750 300 770 380 720 450C660 520 520 530 440 490C380 460 350 380 370 300C380 240 340 180 380 140Z"></path>
+    <circle class="tratto citta" cx="640" cy="190" r="10"></circle>
+    <circle class="tratto citta" cx="500" cy="400" r="10"></circle>
+    <path class="linea viaggio" d={freccia(630, 205, 512, 384, 16)}></path>
+  </g>
+  <text class="data" x="40" y="90" data-passi="0">1514</text>
+  <Etichetta testo="Bruxelles" x={662} y={176} passi="0" />
+  <Etichetta testo="Parigi" x={480} y={440} allinea="fine" passi="0" />
+
+  <!-- 1: il libro di Galeno e la scimmia -->
+  <g data-passi="1">
+    <path class="tratto carta" d="M90 470L90 230C150 214 210 218 260 240C310 218 370 214 430 230L430 470C370 456 310 460 260 482C210 460 150 456 90 470Z"></path>
+    <path class="linea" d="M260 240V482"></path>
+    <text class="titolo-libro" x="175" y="300">Galeno</text>
+    {[340, 370, 400, 430].map((y) => <line class="riga" x1="120" y1={y} x2="235" y2={y - 4} />)}
+    {[290, 320, 350, 380, 410].map((y) => <line class="riga" x1="285" y1={y - 4} x2="400" y2={y} />)}
+    <!-- la scimmia, seduta -->
+    <path class="linea coda" d="M600 470C680 480 720 440 700 390"></path>
+    <ellipse class="tratto pelo" cx="600" cy="420" rx="62" ry="78"></ellipse>
+    <ellipse class="tratto muso" cx="600" cy="430" rx="34" ry="44"></ellipse>
+    <circle class="tratto pelo" cx="600" cy="290" r="50"></circle>
+    <circle class="tratto pelo" cx="548" cy="282" r="14"></circle>
+    <circle class="tratto pelo" cx="652" cy="282" r="14"></circle>
+    <ellipse class="tratto muso" cx="600" cy="304" rx="32" ry="28"></ellipse>
+    <circle class="occhio" cx="586" cy="286" r="5"></circle>
+    <circle class="occhio" cx="614" cy="286" r="5"></circle>
+    <path class="linea" d="M590 316C596 320 604 320 610 316"></path>
+    <path class="tratto pelo" d="M556 480C560 500 590 504 600 498C610 504 640 500 644 480Z"></path>
+  </g>
+  <text class="data" x="40" y="90" data-passi="1">II secolo d.C.</text>
+  <Etichetta testo="Galeno studiava le scimmie" x={600} y={570} allinea="centro" passi="1" />
+
+  <!-- 2: la lezione a Padova -->
+  <g data-passi="2">
+    <g transform="translate(150 560)"><Personaggio {...vesalio} /></g>
+    <rect class="tratto legno" x="250" y="420" width="300" height="22" rx="4"></rect>
+    <path class="tratto legno" d="M276 442V560M524 442V560"></path>
+    <path class="tratto lenzuolo" d="M262 420C262 380 300 366 340 372C380 360 430 366 470 376C510 370 540 386 540 420Z"></path>
+    <g transform="translate(630 470) scale(0.72)"><Personaggio capelli="ricci" colore_capelli="castani" veste="tunica" colore_veste="rosso" /></g>
+    <g transform="translate(730 500) scale(0.72)"><Personaggio capelli="corti" colore_capelli="neri" veste="tunica" colore_veste="verde" /></g>
+  </g>
+  <text class="data" x="40" y="90" data-passi="2">1537</text>
+  <Etichetta testo="Padova" x={40} y={140} passi="2" />
+  <Etichetta testo="Studenti" x={680} y={590} allinea="centro" passi="2" />
+
+  <!-- 3: la mandibola, due ossa o una? -->
+  <g data-passi="3">
+    <g class="ossa">
+      <Osso {...metaSx} />
+      <Osso {...metaDx} />
+      <Osso {...intera} class="mandibola-giusta" />
+    </g>
+    <path class="linea separa" d="M400 140V500"></path>
+  </g>
+  <Etichetta testo={'Galeno:\ndue ossa'} x={208} y={400} allinea="centro" passi="3" />
+  <Etichetta testo={'Vesalio:\nun osso solo'} x={590} y={400} allinea="centro" passi="3" />
+
+  <!-- 4: la Fabrica -->
+  <g data-passi="4">
+    <path class="tratto carta" d="M150 560L150 140C240 122 320 128 400 156C480 128 560 122 650 140L650 560C560 544 480 550 400 576C320 550 240 544 150 560Z"></path>
+    <path class="linea" d="M400 156V576"></path>
+    <Scheletro x={276} y={170} scala={0.36} />
+    {[200, 236, 272, 308, 344, 380, 416, 452, 488, 524].map((y) => <line class="riga" x1="430" y1={y} x2="620" y2={y - 6} />)}
+  </g>
+  <text class="data" x="40" y="90" data-passi="4">1543</text>
+  <Etichetta testo="Basilea" x={40} y={140} passi="4" />
+  <Etichetta testo="De humani corporis fabrica" x={400} y={112} allinea="centro" passi="4" />
+</Storia>
+
+<style is:global>
+  .storia-vesalio .terra {
+    fill: var(--deserto);
+  }
+  .storia-vesalio .citta {
+    fill: var(--muro);
+  }
+  .storia-vesalio .viaggio {
+    stroke-dasharray: 10 10;
+  }
+  .storia-vesalio .carta,
+  .storia-vesalio .lenzuolo {
+    fill: var(--carta);
+  }
+  .storia-vesalio .lenzuolo {
+    fill: var(--veste-bianco);
+  }
+  .storia-vesalio .riga {
+    stroke: var(--testo-2);
+    stroke-width: 2;
+  }
+  .storia-vesalio .titolo-libro {
+    font-size: 30px;
+    font-style: italic;
+    text-anchor: middle;
+  }
+  .storia-vesalio .pelo {
+    fill: var(--tronco);
+  }
+  .storia-vesalio .muso {
+    fill: var(--pelle);
+  }
+  .storia-vesalio .occhio {
+    fill: var(--contorno);
+  }
+  .storia-vesalio .linea.coda {
+    stroke-width: 10;
+    stroke: var(--tronco);
+  }
+  .storia-vesalio .legno {
+    fill: var(--legno);
+  }
+  .storia-vesalio .separa {
+    stroke: var(--bordo);
+    stroke-dasharray: 8 10;
+  }
+  .storia-vesalio .mandibola-giusta {
+    --bordo-osso: var(--accento);
+    --spessore-bordo: 8px;
+  }
+  /* Nel libro gli organi dello scheletro non compaiono. */
+  .storia-vesalio .scheletro__organo {
+    display: none;
+  }
+</style>

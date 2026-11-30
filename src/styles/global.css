@@ -67,6 +67,10 @@
   --rene-midollare: #9e4b45;
   --grasso: #f5e9c8;
   --muco: #e4ecc4;
+  --midollo-rosso: #c8505c;
+  --cartilagine: #cfe6ee;
+  --tendine: #fbf8f1; /* tendini e legamenti */
+  --muscolo-scuro: #7e2f3a; /* strisce e nuclei delle fibre muscolari */
 
   /* Illustrazioni: materiali degli oggetti di laboratorio (src/components/laboratorio).
      Il colore aiuta a riconoscerli, ma c'è sempre anche il nome scritto. */
@@ -229,6 +233,42 @@ button {
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Ossa disegnate a tratti (Scheletro e Braccio, src/components/anatomia): ogni osso ha prima
+   il contorno (.osso__bordo) e poi l'interno (.osso__interno), con le stesse parti. Le parti a tratto
+   hanno lo spessore nella variabile --w; per evidenziare un osso si danno al suo gruppo
+   --bordo-osso: var(--accento) e --spessore-bordo: 8px (contorno di 4 px, guida di stile, §3). */
+.ossa path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ossa .osso__bordo path {
+  fill: none;
+  stroke: var(--bordo-osso, var(--contorno));
+  stroke-width: calc(var(--w) + var(--spessore-bordo, 5px));
+  transition:
+    stroke 0.4s ease-in-out,
+    fill 0.4s ease-in-out,
+    stroke-width 0.4s ease-in-out;
+}
+.ossa .osso__bordo .forma {
+  fill: var(--bordo-osso, var(--contorno));
+  stroke-width: var(--spessore-bordo, 5px);
+}
+.ossa .osso__interno path {
+  fill: none;
+  stroke: var(--osso);
+  stroke-width: var(--w);
+}
+.ossa .osso__interno .forma {
+  fill: var(--osso);
+  stroke: none;
+}
+.ossa .osso__interno .buco {
+  fill: var(--sfondo);
+  stroke: var(--contorno);
+  stroke-width: 2px;
 }
 
 /* Usata dal lettore per "Ripeti passaggio": azzera le transizioni per un istante. */

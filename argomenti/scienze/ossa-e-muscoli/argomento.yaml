@@ -1,0 +1,20 @@
+titolo: Ossa e muscoli
+sottotitolo: Lo scheletro che ci sostiene e i muscoli che ci fanno muovere
+materia: scienze
+area: anatomia
+modello: passaggi
+durata_minuti: 15
+prerequisiti: []
+obiettivi:
+  - Descrivere le funzioni dello scheletro (sostegno, protezione, produzione delle cellule del sangue)
+  - Riconoscere le ossa principali e distinguere ossa lunghe, corte e piatte
+  - Descrivere com'è fatto dentro un osso lungo
+  - Spiegare che cos'è un'articolazione e a che cosa servono cartilagine e legamenti
+  - Spiegare come i muscoli muovono le ossa, lavorando in coppie opposte
+  - Distinguere muscoli scheletrici, lisci e cardiaco
+parole_chiave: [scheletro, osso, cranio, gabbia toracica, colonna vertebrale, vertebre, tessuto compatto, tessuto spugnoso, midollo osseo, articolazione, cartilagine, legamento, muscolo, tendine, contrazione, bicipite, tricipite, muscoli antagonisti]
+stato: bozza
+revisionato_da: null
+fonti:
+  - "G. J. Tortora, B. Derrickson, Principi di anatomia e fisiologia, capitoli sul tessuto osseo, sullo scheletro, sulle articolazioni e sul tessuto muscolare"
+  - "N. A. Campbell, J. B. Reece e altri, Biologia, capitolo sul movimento (scheletri e muscoli)"

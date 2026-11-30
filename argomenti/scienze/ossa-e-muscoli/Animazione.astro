@@ -1,0 +1,654 @@
+---
+/**
+ * Ossa e muscoli: lo scheletro, l'interno di un osso, il gomito e i muscoli che lo muovono.
+ *
+ * Quattro scene:
+ * - lo scheletro intero di fronte (passaggi 0–3), con il componente condiviso Scheletro;
+ * - un femore tagliato a metà (passaggi 4–5);
+ * - il braccio di lato (passaggi 6–9), con il componente condiviso Braccio: nel passaggio 6 una lente
+ *   ingrandisce il gomito, poi compaiono bicipite e tricipite e il gomito si piega e si distende;
+ * - tre tipi di muscolo al microscopio (passaggio 10).
+ *
+ * Ogni stato è disegnato solo con CSS a partire da [data-indice] del palco
+ * (docs/STRUTTURA-ARGOMENTO.md, §4). Ciò che compare e scompare ha l'attributo data-passi
+ * con l'elenco dei passaggi (da 0) in cui si vede, come nelle storie.
+ * Le scritte stanno fuori dai disegni, in coordinate del disegno (800 × 600).
+ */
+import Scheletro from '../../../src/components/anatomia/Scheletro.astro';
+import Braccio from '../../../src/components/anatomia/Braccio.astro';
+import { scheletro } from '../../../src/components/anatomia/scheletro';
+import { ANGOLI, GOMITO, suAvambraccio, trasformaMuscolo } from '../../../src/components/anatomia/braccio';
+import { freccia, arco } from '../../../src/components/storie/disegno';
+
+type Punto = [number, number];
+const n = (v: number) => +v.toFixed(1);
+
+// --- Scena 1: lo scheletro (Scheletro con i valori di base: asse a x = 250, cranio a y = 20, scala 0,56) ---
+const corpo = scheletro(250, 20, 0.56).punto;
+const gabbia = { c: corpo([0, 282]), rx: n(0.56 * 112), ry: n(0.56 * 104) };
+
+// --- Scena 2: il femore tagliato a metà, in coordinate sue, spostato di FEMORE nel disegno ---
+const FEMORE: Punto = [330, 30];
+const femore = ([x, y]: Punto): Punto => [FEMORE[0] + x, FEMORE[1] + y];
+const OSSO =
+  'M44 70C58 80 60 120 44 160L36 200L36 400C36 440 74 450 78 490C82 530 60 548 40 540C24 534 14 524 0 524C-14 524 -24 534 -40 540C-60 548 -82 530 -78 490C-74 450 -36 440 -36 400L-36 200C-36 170 -50 150 -62 140A52 52 0 1 1 -20 52C-4 42 20 52 30 60C36 62 40 66 44 70Z';
+const SPUGNA_SU =
+  'M30 78C42 92 42 128 24 164L20 196C8 188 -8 188 -20 196L-22 186C-24 164 -38 150 -54 136A42 42 0 1 1 -22 66C-8 58 14 66 30 78Z';
+const SPUGNA_GIU =
+  'M-20 412C-8 420 8 420 20 412C28 440 62 452 64 490C66 516 54 526 42 524C26 520 14 510 0 510C-14 510 -26 520 -42 524C-54 526 -66 516 -64 490C-62 452 -28 440 -20 412Z';
+const CANALE = 'M-20 196C-8 188 8 188 20 196L20 412C8 420 -8 420 -20 412Z';
+// Cellule del sangue appena prodotte (passaggio 5): dove compaiono nel tessuto spugnoso, in coordinate del femore.
+const cellule: Punto[] = [
+  [-60, 96],
+  [-40, 118],
+  [-22, 90],
+  [6, 104],
+  [-4, 140],
+  [-36, 470],
+  [-10, 490],
+  [24, 470],
+  [44, 496],
+];
+
+// --- Scena 3: il braccio (coordinate del disegno, vedi braccio.ts) ---
+// Per ogni stato del gomito: come ruota l'avambraccio e come cambiano i due muscoli (variabili CSS).
+const stati = Object.entries(ANGOLI)
+  .flatMap(([stato, φ]) => [
+    `--avambraccio-${stato}: rotate(${φ}deg)`,
+    `--bicipite-${stato}: ${trasformaMuscolo('bicipite', φ)}`,
+    `--tricipite-${stato}: ${trasformaMuscolo('tricipite', φ)}`,
+  ])
+  .join('; ');
+/** Arco tratteggiato attorno al gomito, da un angolo all'altro, con la punta all'arrivo. */
+function movimento(da: number, a: number, r = 250) {
+  const p = (g: number): Punto => [n(GOMITO[0] + r * Math.cos((g * Math.PI) / 180)), n(GOMITO[1] + r * Math.sin((g * Math.PI) / 180))];
+  const [x1, y1] = p(a - Math.sign(a - da) * 5);
+  const [x2, y2] = p(a);
+  return { arco: arco(GOMITO[0], GOMITO[1], r, da, a), punta: freccia(x1, y1, x2, y2, 18).replace(/^M[^M]*/, '') };
+}
+const piega = movimento(12, -34);
+const distende = movimento(-28, 60);
+// Nel passaggio 6 il braccio si sposta a sinistra per fare posto alla lente sul gomito.
+const SPOSTA_6: Punto = [-110, 20];
+const gomito6: Punto = [GOMITO[0] + SPOSTA_6[0], GOMITO[1] + SPOSTA_6[1]];
+const LENTE = { c: [590, 230] as Punto, r: 170 };
+const legamenti = ['M-26 -80C-34 -20 -46 40 -58 104', 'M28 -80C50 -40 80 -6 112 22'];
+const tendineBicipite = suAvambraccio([30, -18], ANGOLI.riposo);
+
+// --- Scena 4: tre tipi di muscolo, ognuno in un cerchio ---
+const TIPI = [
+  { c: [140, 210] as Punto, classe: 'scheletrico' },
+  { c: [400, 210] as Punto, classe: 'liscio' },
+  { c: [660, 210] as Punto, classe: 'cardiaco' },
+];
+const R_TIPO = 112;
+// Muscolo scheletrico: fibre lunghe e parallele, con strisce e nuclei sul bordo.
+const fibre = [-90, -45, 0, 45, 90];
+const strisce = Array.from({ length: 30 }, (_, i) => -116 + i * 8);
+// Muscolo liscio: cellule a fuso sfalsate, con il nucleo in mezzo.
+const fusi: Punto[] = [];
+for (let riga = -3; riga <= 3; riga++) for (let col = -2; col <= 2; col++) fusi.push([col * 84 + (riga % 2 ? 42 : 0), riga * 34]);
+const fuso = ([x, y]: Punto) => `M${x - 46} ${y}C${x - 20} ${y - 15} ${x + 20} ${y - 15} ${x + 46} ${y}C${x + 20} ${y + 15} ${x - 20} ${y + 15} ${x - 46} ${y}Z`;
+// Muscolo cardiaco: fibre striate che si ramificano e si uniscono, con i dischi che le separano.
+const cardiache = [-84, -28, 28, 84];
+const ponti: [number, number, number][] = [
+  [-56, -84, -28],
+  [30, -28, 28],
+  [-20, 28, 84],
+  [70, -84, -28],
+  [-90, 28, 84],
+];
+const dischi: Punto[] = [
+  [-40, -84],
+  [60, -28],
+  [-70, 28],
+  [20, 84],
+  [90, 28],
+  [-10, -28],
+];
+
+interface Etichetta {
+  testo: string;
+  x: number;
+  y: number;
+  /** Linea dalla scritta al punto indicato; il pallino va sul punto. */
+  linea?: [number, number, number, number];
+  allinea?: 'start' | 'middle' | 'end';
+  passi: string;
+}
+const verso = (x: number, y: number, p: Punto): [number, number, number, number] => [x, y, p[0], p[1]];
+
+const etichette: Etichetta[] = [
+  // 0: lo scheletro
+  { testo: 'Cranio', x: 440, y: 60, linea: verso(432, 52, corpo([42, 40])), passi: '0' },
+  { testo: 'Gabbia toracica', x: 440, y: 180, linea: verso(432, 172, corpo([84, 280])), passi: '0' },
+  { testo: 'Colonna vertebrale', x: 440, y: 270, linea: verso(432, 262, corpo([10, 456])), passi: '0' },
+  { testo: 'Bacino', x: 440, y: 340, linea: verso(432, 332, corpo([84, 500])), passi: '0' },
+  { testo: 'Omero', x: 20, y: 160, linea: verso(104, 168, corpo([-104, 290])), passi: '0' },
+  { testo: 'Femore', x: 20, y: 400, linea: verso(116, 408, corpo([-68, 650])), passi: '0' },
+  // 1: sostegno e protezione
+  { testo: 'Cranio', x: 440, y: 50, linea: verso(432, 42, corpo([48, 30])), passi: '1' },
+  { testo: 'Cervello', x: 440, y: 110, linea: verso(432, 102, corpo([24, 40])), passi: '1' },
+  { testo: 'Costole', x: 440, y: 180, linea: verso(432, 172, corpo([88, 284])), passi: '1' },
+  { testo: 'Cuore', x: 440, y: 250, linea: verso(432, 242, corpo([24, 322])), passi: '1' },
+  { testo: 'Polmoni', x: 20, y: 160, linea: verso(126, 168, corpo([-60, 290])), passi: '1' },
+  // 2: la colonna
+  { testo: 'Colonna vertebrale', x: 440, y: 120, linea: verso(432, 112, corpo([8, 175])), passi: '2' },
+  { testo: 'Vertebra', x: 440, y: 290, linea: verso(432, 282, corpo([14, 462])), passi: '2' },
+  // 3: forme delle ossa
+  { testo: 'Osso piatto: sterno', x: 440, y: 150, linea: verso(432, 142, corpo([10, 250])), passi: '3' },
+  { testo: 'Ossa corte: polso', x: 440, y: 330, linea: verso(432, 322, corpo([134, 532])), passi: '3' },
+  { testo: 'Osso lungo: femore', x: 440, y: 430, linea: verso(432, 422, corpo([70, 660])), passi: '3' },
+  // 4–5: dentro il femore
+  { testo: 'Tessuto spugnoso', x: 20, y: 46, linea: verso(150, 58, femore([-48, 96])), passi: '4' },
+  { testo: 'Tessuto spugnoso', x: 20, y: 586, linea: verso(150, 566, femore([-40, 486])), passi: '4' },
+  { testo: 'Tessuto compatto', x: 480, y: 220, linea: verso(472, 212, femore([28, 250])), passi: '4' },
+  { testo: 'Midollo giallo', x: 480, y: 310, linea: verso(472, 302, femore([0, 300])), passi: '4' },
+  { testo: 'Periostio', x: 480, y: 400, linea: verso(472, 392, femore([40, 380])), passi: '4' },
+  { testo: 'Midollo rosso', x: 20, y: 46, linea: verso(150, 58, femore([-44, 104])), passi: '5' },
+  { testo: 'Midollo rosso', x: 20, y: 586, linea: verso(150, 566, femore([-24, 480])), passi: '5' },
+  { testo: 'Cellule', x: 480, y: 120, passi: '5' },
+  { testo: 'del sangue', x: 480, y: 152, linea: verso(472, 136, femore([6, 104])), passi: '5' },
+  // 6: il gomito (il braccio è spostato di SPOSTA_6)
+  { testo: 'Omero', x: 164, y: 150, linea: verso(158, 142, [GOMITO[0] + SPOSTA_6[0], 150 + SPOSTA_6[1]]), passi: '6' },
+  { testo: 'Ulna e radio', x: 120, y: 586, linea: verso(270, 560, [suAvambraccio([140, 8], ANGOLI.riposo)[0] + SPOSTA_6[0], suAvambraccio([140, 8], ANGOLI.riposo)[1] + SPOSTA_6[1]]), passi: '6' },
+  { testo: 'Cartilagine', x: 790, y: 470, allinea: 'end', linea: verso(700, 448, [LENTE.c[0] + 12, LENTE.c[1] + 61]), passi: '6' },
+  { testo: 'Legamenti', x: 790, y: 40, allinea: 'end', linea: verso(700, 50, [LENTE.c[0] + 60, LENTE.c[1] - 34]), passi: '6' },
+  // 7–9: i muscoli
+  { testo: 'Bicipite', x: 440, y: 120, linea: verso(432, 112, [296, 170]), passi: '7' },
+  { testo: 'Tricipite', x: 20, y: 250, linea: verso(126, 242, [196, 200]), passi: '7' },
+  { testo: 'Tendine', x: 440, y: 230, linea: verso(432, 236, [tendineBicipite[0] - 2, tendineBicipite[1] - 18]), passi: '7' },
+  { testo: 'Tendine', x: 20, y: 60, linea: verso(126, 52, [214, 92]), passi: '7' },
+  { testo: 'Bicipite:', x: 520, y: 330, passi: '8' },
+  { testo: 'si accorcia', x: 520, y: 362, linea: verso(512, 340, [300, 200]), passi: '8' },
+  { testo: 'Tricipite:', x: 20, y: 330, passi: '8' },
+  { testo: 'si allunga', x: 20, y: 362, linea: verso(150, 340, [188, 220]), passi: '8' },
+  { testo: 'Bicipite:', x: 440, y: 120, passi: '9' },
+  { testo: 'si allunga', x: 440, y: 152, linea: verso(432, 130, [300, 180]), passi: '9' },
+  { testo: 'Tricipite:', x: 20, y: 330, passi: '9' },
+  { testo: 'si accorcia', x: 20, y: 362, linea: verso(160, 340, [192, 200]), passi: '9' },
+  // 10: tipi di muscolo
+  { testo: 'Scheletrico', x: 140, y: 372, allinea: 'middle', passi: '10' },
+  { testo: 'Liscio', x: 400, y: 372, allinea: 'middle', passi: '10' },
+  { testo: 'Cardiaco', x: 660, y: 372, allinea: 'middle', passi: '10' },
+];
+// Righe più piccole sotto i tre tipi di muscolo: dove si trovano e se li comandiamo noi.
+const note = [
+  { x: 140, righe: ['braccia, gambe…', 'volontario'] },
+  { x: 400, righe: ['stomaco, intestino…', 'involontario'] },
+  { x: 660, righe: ['cuore', 'involontario'] },
+];
+
+// Cosa mostra il disegno a ogni passaggio, per chi usa uno screen reader.
+const descrizioni = [
+  'Lo scheletro intero visto di fronte, con le etichette di cranio, gabbia toracica, colonna vertebrale, bacino, omero e femore. A destra la scritta 206 ossa.',
+  'Nello scheletro compaiono il cervello dentro il cranio e il cuore e i polmoni dietro le costole. Cranio e costole sono evidenziati.',
+  'Nello scheletro è evidenziata la colonna vertebrale, una pila di piccole ossa dal collo al bacino. A destra la scritta 33 o 34 vertebre.',
+  'Sono evidenziati tre ossa: lo sterno, osso piatto; le ossa del polso, corte; il femore, osso lungo.',
+  'Un femore tagliato a metà per il lungo. Fuori c’è uno strato duro e pieno, il tessuto compatto, rivestito dal periostio. Alle due estremità c’è tessuto spugnoso, pieno di buchi; al centro un canale con il midollo giallo.',
+  'Nel tessuto spugnoso è evidenziato il midollo rosso. Lì compaiono tanti piccoli dischi rossi: le nuove cellule del sangue.',
+  'Il braccio visto di lato: omero, ulna e radio. Una lente ingrandisce il gomito: le estremità delle ossa sono coperte di cartilagine e due legamenti le tengono unite.',
+  'Sul braccio compaiono due muscoli: il bicipite davanti all’omero e il tricipite dietro. Alle estremità hanno i tendini, attaccati alle ossa.',
+  'Il bicipite si accorcia e si ingrossa: l’avambraccio sale e il gomito si piega. Il tricipite si allunga.',
+  'Il tricipite si accorcia e si ingrossa: l’avambraccio scende e il braccio si distende. Il bicipite si allunga.',
+  'Tre cerchi come al microscopio. Muscolo scheletrico: fibre lunghe con strisce, volontario. Muscolo liscio: cellule a fuso senza strisce, involontario, nello stomaco e nell’intestino. Muscolo cardiaco: fibre con strisce che si ramificano, involontario, nel cuore.',
+];
+---
+
+<div class="loco" style={stati}>
+  <svg class="loco__disegno" viewBox="0 0 800 600" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="loco-spugna" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+        <rect width="16" height="16" fill="var(--midollo-rosso)"></rect>
+        <path d="M0 0H16M0 8H16M0 0V16M8 0V16" stroke="var(--osso)" stroke-width="4"></path>
+      </pattern>
+      <clipPath id="loco-lente"><circle r={LENTE.r}></circle></clipPath>
+      {TIPI.map((t) => <clipPath id={`loco-tipo-${t.classe}`}><circle r={R_TIPO} /></clipPath>)}
+    </defs>
+
+    {/* ------------------------- Scena 1: lo scheletro ------------------------- */}
+    <g data-passi="0 1 2 3">
+      <Scheletro />
+    </g>
+    {/* Nel passaggio 1 la gabbia toracica è evidenziata con un unico contorno: le costole restano sottili e si vede che cosa c'è dietro. */}
+    <ellipse class="evidenziato" cx={gabbia.c[0]} cy={gabbia.c[1]} rx={gabbia.rx} ry={gabbia.ry} data-passi="1"></ellipse>
+    <text class="numero" x="440" y="500" data-passi="0">206 ossa</text>
+    <text class="numero" x="440" y="500" data-passi="2">33–34 vertebre</text>
+
+    {/* ------------------------- Scena 2: il femore tagliato ------------------------- */}
+    <g data-passi="4 5">
+      <g transform={`translate(${FEMORE[0]} ${FEMORE[1]})`}>
+        <path class="periostio" d={OSSO}></path>
+        <path class="compatto" d={OSSO}></path>
+        <path class="canale" d={CANALE}></path>
+        <path class="spugnoso" d={SPUGNA_SU}></path>
+        <path class="spugnoso" d={SPUGNA_GIU}></path>
+        <g class="midollo-evidenziato" data-passi="5">
+          <path d={SPUGNA_SU}></path>
+          <path d={SPUGNA_GIU}></path>
+        </g>
+        {
+          cellule.map(([x, y], i) => (
+            <g class="cellula" style={`--ritardo: ${(i % 5) * 0.15}s`} data-passi="5">
+              <circle cx={x} cy={y} r="8" />
+              <circle class="cellula__centro" cx={x} cy={y} r="3" />
+            </g>
+          ))
+        }
+      </g>
+    </g>
+
+    {/* ------------------------- Scena 3: il braccio ------------------------- */}
+    <g data-passi="6 7 8 9">
+      <g class="camera-braccio">
+        <Braccio />
+        <circle class="mirino" cx={GOMITO[0]} cy={GOMITO[1]} r="34" data-passi="6"></circle>
+      </g>
+    </g>
+    {/* Frecce del movimento: il bicipite tira in su l'avambraccio (8), il tricipite lo riporta giù (9). */}
+    <g class="movimento" data-passi="8">
+      <path d={piega.arco}></path>
+      <path class="movimento__punta" d={piega.punta}></path>
+    </g>
+    <g class="movimento" data-passi="9">
+      <path d={distende.arco}></path>
+      <path class="movimento__punta" d={distende.punta}></path>
+    </g>
+
+    {/* La lente sul gomito (passaggio 6): ossa ingrandite circa 3 volte */}
+    <g data-passi="6">
+      <line class="lente__raggio" x1={gomito6[0] + 24} y1={gomito6[1] - 24} x2={LENTE.c[0] - 150} y2={LENTE.c[1] - 80}></line>
+      <line class="lente__raggio" x1={gomito6[0] + 30} y1={gomito6[1] + 14} x2={LENTE.c[0] - 120} y2={LENTE.c[1] + 120}></line>
+      <g transform={`translate(${LENTE.c[0]} ${LENTE.c[1]})`}>
+        <g clip-path="url(#loco-lente)">
+          <rect class="lente__fondo" x="-180" y="-180" width="360" height="360"></rect>
+          {/* Omero: scende dall'alto e finisce con una testa arrotondata coperta di cartilagine */}
+          <path class="lente__osso" d="M-36 -190L-36 -46A58 58 0 1 0 36 -46L36 -190Z"></path>
+          <path class="lente__cartilagine" d={arco(0, 0, 61, -10, 190)}></path>
+          {/* Ulna e radio, inclinati come l'avambraccio a riposo: le loro estremità hanno la forma della testa dell'omero */}
+          <g transform={`rotate(${ANGOLI.riposo})`}>
+            <path class="lente__osso" d="M200 110L40 110C-30 112 -96 86 -108 30C-114 4 -106 -16 -92 -20C-82 -22 -74 -16 -69.6 -7.3A70 70 0 0 0 35 60.6C52 52 70 48 90 48L200 48Z"></path>
+            <path class="lente__cartilagine" d={arco(0, 0, 73, 62, 184)}></path>
+            <path class="lente__osso" d="M200 -46L52.8 -45.9A70 70 0 0 1 69.6 7.3L200 8Z"></path>
+            <path class="lente__cartilagine" d={arco(0, 0, 73, -38, 4)}></path>
+          </g>
+          {/* Legamenti: fasce robuste che passano sopra l'articolazione e legano le ossa */}
+          {legamenti.map((d) => <path class="lente__legamento-bordo" d={d} />)}
+          {legamenti.map((d) => <path class="lente__legamento" d={d} />)}
+        </g>
+        <circle class="lente__bordo" r={LENTE.r}></circle>
+      </g>
+    </g>
+
+    {/* ------------------------- Scena 4: tre tipi di muscolo ------------------------- */}
+    <g data-passi="10">
+      {
+        TIPI.map((t) => (
+          <g transform={`translate(${t.c[0]} ${t.c[1]})`}>
+            <g clip-path={`url(#loco-tipo-${t.classe})`}>
+              <rect class="tipo__fondo" x="-120" y="-120" width="240" height="240" />
+              {t.classe === 'scheletrico' &&
+                fibre.map((y) => (
+                  <g>
+                    <rect class="fibra" x="-130" y={y - 19} width="260" height="38" rx="10" />
+                    {strisce.map((x) => (
+                      <line class="striscia" x1={x} y1={y - 16} x2={x} y2={y + 16} />
+                    ))}
+                    <ellipse class="nucleo" cx={((y * 7) % 60) - 20} cy={y - 14} rx="10" ry="4" />
+                  </g>
+                ))}
+              {t.classe === 'liscio' &&
+                fusi.map((p) => (
+                  <g>
+                    <path class="fibra" d={fuso(p)} />
+                    <ellipse class="nucleo" cx={p[0]} cy={p[1]} rx="12" ry="4" />
+                  </g>
+                ))}
+              {t.classe === 'cardiaco' && (
+                <g>
+                  {ponti.map(([x, y1, y2]) => (
+                    <path class="fibra" d={`M${x - 12} ${y1}L${x + 14} ${y2}L${x + 40} ${y2}L${x + 14} ${y1}Z`} />
+                  ))}
+                  {cardiache.map((y) => (
+                    <rect class="fibra" x="-130" y={y - 18} width="260" height="36" />
+                  ))}
+                  {cardiache.map((y) =>
+                    strisce.map((x) => <line class="striscia" x1={x} y1={y - 15} x2={x} y2={y + 15} />),
+                  )}
+                  {dischi.map(([x, y]) => (
+                    <rect class="disco" x={x - 3} y={y - 17} width="6" height="34" />
+                  ))}
+                  {cardiache.map((y, i) => (
+                    <ellipse class="nucleo" cx={[-70, 10, -30, 50][i]} cy={y} rx="11" ry="5" />
+                  ))}
+                </g>
+              )}
+            </g>
+            <circle class="tipo__bordo" r={R_TIPO} />
+          </g>
+        ))
+      }
+      {
+        note.map((t) => (
+          <text class="nota" x={t.x} y="414" text-anchor="middle">
+            {t.righe.map((r, i) => (
+              <tspan x={t.x} dy={i === 0 ? 0 : '1.4em'}>
+                {r}
+              </tspan>
+            ))}
+          </text>
+        ))
+      }
+    </g>
+
+    {/* ------------------------- Etichette ------------------------- */}
+    {
+      etichette.map((e) => (
+        <g class="etichetta" data-passi={e.passi}>
+          {e.linea && <line x1={e.linea[0]} y1={e.linea[1]} x2={e.linea[2]} y2={e.linea[3]} />}
+          {e.linea && <circle cx={e.linea[2]} cy={e.linea[3]} r="3.5" />}
+          <text x={e.x} y={e.y} text-anchor={e.allinea ?? 'start'}>
+            {e.testo}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+
+  <div class="solo-lettori">
+    {
+      descrizioni.map((d, i) => (
+        <p class="descrizione" data-per={i}>
+          Disegno: {d}
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<style is:global>
+  .loco {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+  }
+  .loco__disegno {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* --- Che cosa si vede in ogni passaggio --- */
+
+  .loco [data-passi] {
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+  }
+  [data-indice='0'] .loco [data-passi~='0'],
+  [data-indice='1'] .loco [data-passi~='1'],
+  [data-indice='2'] .loco [data-passi~='2'],
+  [data-indice='3'] .loco [data-passi~='3'],
+  [data-indice='4'] .loco [data-passi~='4'],
+  [data-indice='5'] .loco [data-passi~='5'],
+  [data-indice='6'] .loco [data-passi~='6'],
+  [data-indice='7'] .loco [data-passi~='7'],
+  [data-indice='8'] .loco [data-passi~='8'],
+  [data-indice='9'] .loco [data-passi~='9'],
+  [data-indice='10'] .loco [data-passi~='10'] {
+    opacity: 1;
+  }
+
+  /* --- Scena 1: lo scheletro --- */
+
+  .loco .scheletro__organo {
+    opacity: 0;
+    transition: opacity 0.6s ease-in-out;
+  }
+  [data-indice='1'] .loco .scheletro__organo {
+    opacity: 1;
+  }
+  /* Le ossa di cui parla il passaggio hanno il contorno --accento. */
+  [data-indice='1'] .loco [data-osso='cranio'],
+  [data-indice='2'] .loco [data-osso='colonna'],
+  [data-indice='3'] .loco :is([data-osso='sterno'], [data-osso='polso'], [data-osso='femore']) {
+    --bordo-osso: var(--accento);
+    --spessore-bordo: 8px;
+  }
+
+  /* --- Scena 2: il femore tagliato --- */
+
+  .loco .periostio {
+    fill: none;
+    stroke: var(--tessuto);
+    stroke-width: 14;
+  }
+  .loco .compatto {
+    fill: var(--osso);
+    stroke: var(--contorno);
+    stroke-width: 3;
+  }
+  .loco .canale {
+    fill: var(--grasso);
+    stroke: var(--contorno);
+    stroke-width: 2;
+  }
+  .loco .spugnoso {
+    fill: url(#loco-spugna);
+    stroke: var(--contorno);
+    stroke-width: 2;
+  }
+  .loco .midollo-evidenziato path {
+    fill: none;
+    stroke: var(--accento);
+    stroke-width: 4;
+  }
+  .loco .cellula circle {
+    fill: var(--arterioso);
+    stroke: var(--contorno);
+    stroke-width: 2;
+  }
+  .loco .cellula .cellula__centro {
+    fill: var(--midollo-rosso);
+    stroke: none;
+  }
+  /* Le cellule compaiono una dopo l'altra. */
+  .loco .cellula {
+    transition: opacity 0.4s ease-in-out;
+  }
+  [data-indice='5'] .loco .cellula {
+    transition-delay: calc(0.4s + var(--ritardo));
+  }
+
+  /* --- Scena 3: il braccio --- */
+
+  .loco .camera-braccio {
+    transform: translate(0, 0);
+    transition: transform 1.2s ease-in-out;
+  }
+  [data-indice='6'] .loco .camera-braccio {
+    transform: translate(-110px, 20px);
+  }
+  /* Gli stati del gomito sono variabili CSS calcolate da braccio.ts (attributo style di .loco). */
+  .loco .braccio__avambraccio {
+    transform: var(--avambraccio-riposo);
+    transition: transform 1.6s ease-in-out;
+  }
+  [data-indice='8'] .loco .braccio__avambraccio {
+    transform: var(--avambraccio-piegato);
+  }
+  [data-indice='9'] .loco .braccio__avambraccio {
+    transform: var(--avambraccio-disteso);
+  }
+  .loco .braccio__muscolo {
+    opacity: 0;
+    transition:
+      opacity 0.5s ease-in-out,
+      transform 1.6s ease-in-out;
+  }
+  .loco .braccio__muscolo--bicipite {
+    transform: var(--bicipite-riposo);
+  }
+  .loco .braccio__muscolo--tricipite {
+    transform: var(--tricipite-riposo);
+  }
+  [data-indice='8'] .loco .braccio__muscolo--bicipite {
+    transform: var(--bicipite-piegato);
+  }
+  [data-indice='8'] .loco .braccio__muscolo--tricipite {
+    transform: var(--tricipite-piegato);
+  }
+  [data-indice='9'] .loco .braccio__muscolo--bicipite {
+    transform: var(--bicipite-disteso);
+  }
+  [data-indice='9'] .loco .braccio__muscolo--tricipite {
+    transform: var(--tricipite-disteso);
+  }
+  :is([data-indice='7'], [data-indice='8'], [data-indice='9']) .loco .braccio__muscolo {
+    opacity: 1;
+  }
+  /* Il muscolo che si contrae ha il contorno --accento. */
+  [data-indice='8'] .loco .braccio__muscolo--bicipite .braccio__pancia,
+  [data-indice='9'] .loco .braccio__muscolo--tricipite .braccio__pancia {
+    stroke: var(--accento);
+    stroke-width: 4px;
+  }
+  .loco .movimento path {
+    fill: none;
+    stroke: var(--contorno);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 10 10;
+  }
+  .loco .movimento .movimento__punta {
+    stroke-dasharray: none;
+  }
+  .loco .evidenziato,
+  .loco .mirino {
+    fill: none;
+    stroke: var(--accento);
+    stroke-width: 4;
+  }
+
+  /* --- La lente sul gomito --- */
+
+  .loco .lente__bordo {
+    fill: none;
+    stroke: var(--contorno);
+    stroke-width: 4;
+  }
+  .loco .lente__raggio {
+    stroke: var(--testo-2);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 6;
+  }
+  .loco .lente__fondo {
+    fill: var(--tessuto-chiaro);
+  }
+  .loco .lente__osso {
+    fill: var(--osso);
+    stroke: var(--contorno);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .loco .lente__cartilagine {
+    fill: none;
+    stroke: var(--cartilagine);
+    stroke-width: 12;
+    stroke-linecap: round;
+  }
+  .loco :is(.lente__legamento, .lente__legamento-bordo) {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .loco .lente__legamento-bordo {
+    stroke: var(--contorno);
+    stroke-width: 22;
+  }
+  .loco .lente__legamento {
+    stroke: var(--tendine);
+    stroke-width: 17;
+  }
+
+  /* --- Scena 4: tre tipi di muscolo --- */
+
+  .loco .tipo__fondo {
+    fill: var(--tessuto-chiaro);
+  }
+  .loco .tipo__bordo {
+    fill: none;
+    stroke: var(--contorno);
+    stroke-width: 4;
+  }
+  .loco .fibra {
+    fill: var(--muscolo);
+    stroke: var(--contorno);
+    stroke-width: 2;
+  }
+  .loco .striscia {
+    stroke: var(--muscolo-scuro);
+    stroke-width: 2.5;
+  }
+  .loco .disco {
+    fill: var(--contorno);
+  }
+  .loco .nucleo {
+    fill: var(--muscolo-scuro);
+    stroke: var(--contorno);
+    stroke-width: 1.5;
+  }
+
+  /* --- Etichette --- */
+
+  .loco text {
+    font-size: 26px;
+    font-weight: 700;
+    fill: var(--testo);
+  }
+  .loco .numero {
+    font-size: 48px;
+  }
+  .loco .nota {
+    font-size: 22px;
+    font-weight: 400;
+    fill: var(--testo-2);
+  }
+  .loco .etichetta line {
+    stroke: var(--testo-2);
+    stroke-width: 1.5;
+  }
+  .loco .etichetta circle {
+    fill: var(--testo-2);
+  }
+  /* Sul telefono il disegno è piccolo: le scritte crescono per restare leggibili. */
+  @container (max-width: 620px) {
+    .loco text {
+      font-size: 32px;
+    }
+    .loco .numero {
+      font-size: 52px;
+    }
+    .loco .nota {
+      font-size: 30px;
+    }
+  }
+
+  /* --- Descrizione per gli screen reader: solo quella del passaggio corrente --- */
+
+  .loco .descrizione {
+    display: none;
+  }
+  [data-indice='0'] .loco .descrizione[data-per='0'],
+  [data-indice='1'] .loco .descrizione[data-per='1'],
+  [data-indice='2'] .loco .descrizione[data-per='2'],
+  [data-indice='3'] .loco .descrizione[data-per='3'],
+  [data-indice='4'] .loco .descrizione[data-per='4'],
+  [data-indice='5'] .loco .descrizione[data-per='5'],
+  [data-indice='6'] .loco .descrizione[data-per='6'],
+  [data-indice='7'] .loco .descrizione[data-per='7'],
+  [data-indice='8'] .loco .descrizione[data-per='8'],
+  [data-indice='9'] .loco .descrizione[data-per='9'],
+  [data-indice='10'] .loco .descrizione[data-per='10'] {
+    display: block;
+  }
+</style>
